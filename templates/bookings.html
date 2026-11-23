@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Моите заявки | Зелени пътеки България</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='styles.css') }}">
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{{ url_for('tours.home') }}">Зелените Еко Пътеки</a>
+
+            {% if session.get("username") %}
+            <div class="header-user">
+                <span>Влезли сте като: {{ session["username"] }} ({{ session["role"] }})</span>
+                <form class="action-form" method="post" action="{{ url_for('users.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button type="submit">Logout</button>
+                </form>
+            </div>
+            {% else %}
+            <a class="button" href="{{ url_for('users.login') }}">Login</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="container section">
+        <h1>Моите учебни заявки</h1>
+
+        <p>Общо регистрирани заявки: {{ bookings|length }}</p>
+
+        {% if bookings %}
+        <div class="card">
+            <div class="card-body">
+
+                <table align="left"
+                       style="width: auto; text-align: left;">
+
+                    <thead>
+                        <tr>
+                            <th align="left" style="padding: 0 10px;">№</th>
+                            <th align="left" style="padding: 0 10px;">Име</th>
+                            <th align="left" style="padding: 0 10px;">Оферта</th>
+                            <th align="left" style="padding: 0 10px;">Участници</th>
+                            <th align="left" style="padding: 0 10px;">Дата</th>
+                            <th align="left" style="padding: 0 10px;">Цена / човек</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td align="left" style="padding: 0 10px;">
+                                {{ booking.id }}
+                            </td>
+                            <td align="left" style="padding: 0 10px;">
+                                {{ booking.customer_name }}
+                            </td>
+                            <td align="left" style="padding: 0 10px;">
+                                {{ booking.tour_name }}
+                            </td>
+                            <td align="left" style="padding: 0 10px;">
+                                {{ booking.participants }}
+                            </td>
+                            <td align="left" style="padding: 0 10px;">
+                                {{ booking.preferred_date }}
+                            </td>
+                            <td align="left" style="padding: 0 10px;" class="price">
+                                {{ booking.price }} лв.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+
+        {% else %}
+        <p>Все още няма регистрирани заявки.</p>
+        {% endif %}
+
+        <p>
+            <a href="{{ url_for('tours.home') }}" class="button">
+                Обратно към началната страница
+            </a>
+        </p>
+    </main>
+
+    <footer>
+        <p>Учебен проект „Зелени пътеки България“</p>
+    </footer>
+</body>
+</html>

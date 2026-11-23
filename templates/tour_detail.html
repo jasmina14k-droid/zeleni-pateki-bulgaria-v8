@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="bg">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ tour['name'] }} | Зелени пътеки България</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="{{ url_for('tours.home') }}">Зелените Еко Пътеки</a>
+        {% if session.get("username") %}
+        <div class="header-user">
+          <span>Влезли сте като: {{ session["username"] }} ({{ session["role"] }})</span>
+          <form class="action-form" method="post" action="{{ url_for('users.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit">Logout</button>
+          </form>
+        </div>
+        {% else %}
+        <a class="button" href="{{ url_for('users.login') }}">Login</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="container section">
+      <article class="card">
+        <div class="card-body">
+          {% if tour["image_url"] %}
+          <img src="{{ tour['image_url'] }}" alt="{{ tour['name'] }}" />
+          {% endif %}
+          <h1>{{ tour["name"] }}</h1>
+          <p>{{ tour["description"] }}</p>
+          <section class="departures-section">
+            <h2>Налични дати</h2>
+
+            {% for departure in departures %}
+            <div class="departure">
+              <strong>{{ departure["departure_date"] }}</strong>
+              <span>— свободни места: {{ departure["available"] }}</span>
+            </div>
+            {% else %}
+            <p>Няма публикувани дати.</p>
+            {% endfor %}
+          </section>
+          <form method="post" action="{{ url_for('bookings.booking_create') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <label
+              >Дата
+              <select name="departure_id" required>
+                <option value="">-- Изберете --</option>
+                {% for departure in departures %}
+                <option value="{{ departure['id'] }}">
+                  {{ departure["departure_date"] }}
+                </option>
+                {% endfor %}
+              </select>
+            </label>
+
+            <label
+              >Име
+              <input name="customer_name" required />
+            </label>
+
+            <label
+              >E-mail
+              <input name="email" type="email" required />
+            </label>
+
+            <label
+              >Участници
+              <input
+                name="participants"
+                type="number"
+                min="1"
+                value="1"
+                required
+              />
+            </label>
+
+            <button type="submit">Изпрати booking request</button>
+          </form>
+          <section class="map-section">
+            <h2>Местоположение</h2>
+
+            <p>{{ tour["location"] }}</p>
+
+            {% if tour["map_query"] %}
+            <a
+              href="https://www.google.com/maps/search/?api=1&query={{ tour['map_query']|urlencode }}"
+              target="_blank"
+              rel="noopener"
+            >
+              Отвори в Google Maps
+            </a>
+
+            <iframe
+              src="https://www.google.com/maps?q={{ tour['map_query']|urlencode }}&output=embed"
+              width="100%"
+              height="350"
+              style="border: 0"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            >
+            </iframe>
+            {% endif %}
+          </section>
+          <a class="button" href="{{ url_for('tours.home') }}#offers"
+            >Обратно към офертите</a
+          >
+        </div>
+      </article>
+    </main>
+  </body>
+</html>
