@@ -12,7 +12,9 @@ app.register_blueprint(bookings_bp)
 app.register_blueprint(tours_bp)
 app.register_blueprint(users_bp)
 
-app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
+app.secret_key = os.environ.get("SECRET_KEY")
+if not app.secret_key:
+    raise RuntimeError("SECRET_KEY environment variable is required.")
 
 
 @app.context_processor
