@@ -17,8 +17,11 @@
         <nav aria-label="Основна навигация">
           <a class="button" href="#offers">Оферти</a>
           <a class="button" href="#about">За нас</a>
-          {% if session.get("role") in ["admin", "operator"] %}
-          <a class="button" href="{{ url_for('tours.admin_tours') }}">Админ</a>
+          {% if session.get("role") == "public" %}
+          <a class="button" href="{{ url_for('bookings.my_bookings') }}">Моите резервации</a>
+          {% elif session.get("role") in ["admin", "operator"] %}
+          <a class="button" href="{{ url_for('tours.admin_tours') }}">Админ Оферти</a>
+          <a class="button" href="{{ url_for('bookings.booking_list') }}">Админ Резервации</a>
           {% endif %}
         </nav>
         {% if session.get("username") %}

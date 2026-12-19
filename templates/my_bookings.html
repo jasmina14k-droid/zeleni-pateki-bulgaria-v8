@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Моите резервации | Зелени пътеки България</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{{ url_for('tours.home') }}">Зелените Еко Пътеки</a>
+            <div class="header-user">
+                <span>Влезли сте като: {{ session["username"] }} ({{ session["role"] }})</span>
+                <form class="action-form" method="post" action="{{ url_for('users.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button type="submit">Logout</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <main class="container section">
+        <h1>Моите резервации</h1>
+
+        {% if bookings %}
+        <div class="card">
+            <div class="card-body">
+                <table style="width: auto; text-align: left;">
+                    <thead>
+                        <tr>
+                            <th style="padding: 0 10px;">ID</th>
+                            <th style="padding: 0 10px;">Тур</th>
+                            <th style="padding: 0 10px;">Локация</th>
+                            <th style="padding: 0 10px;">Дата</th>
+                            <th style="padding: 0 10px;">Участници</th>
+                            <th style="padding: 0 10px;">Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td style="padding: 0 10px;">{{ booking.id }}</td>
+                            <td style="padding: 0 10px;">{{ booking.tour_name }}</td>
+                            <td style="padding: 0 10px;">{{ booking.location }}</td>
+                            <td style="padding: 0 10px;">{{ booking.preferred_date }}</td>
+                            <td style="padding: 0 10px;">{{ booking.participants }}</td>
+                            <td style="padding: 0 10px;">{{ booking.status }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <p>Все още нямате резервации.</p>
+        {% endif %}
+
+        <p><a href="{{ url_for('tours.home') }}" class="button">Обратно към началната страница</a></p>
+    </main>
+</body>
+</html>

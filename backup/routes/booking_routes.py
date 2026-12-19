@@ -181,7 +181,7 @@ def booking_create():
     return redirect(url_for("bookings.my_bookings"))
 
 
-@bookings_bp.route("/bookings")
+@bookings_bp.route("/my-bookings")
 @role_required("public")
 def my_bookings():
     with get_connection() as connection:
@@ -190,6 +190,7 @@ def my_bookings():
             SELECT
                 b.*,
                 t.name AS tour_name,
+                t.location,
                 t.price,
                 d.departure_date AS preferred_date
             FROM bookings AS b
@@ -201,4 +202,4 @@ def my_bookings():
             (session["user_id"],),
         ).fetchall()
 
-    return render_template("bookings.html", bookings=rows)
+    return render_template("my_bookings.html", bookings=rows)

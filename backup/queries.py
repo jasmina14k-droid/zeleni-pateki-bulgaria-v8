@@ -1,7 +1,7 @@
 CREATE_TOURS_TABLE = """
 CREATE TABLE IF NOT EXISTS tours (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    operator_id INTEGER NOT NULL,
+    operator_id INTEGER,
     code TEXT NOT NULL UNIQUE,
     name TEXT NOT NULL,
     location TEXT NOT NULL,
@@ -80,14 +80,6 @@ VALUES (?, ?, ?)
 
 SELECT_TOURS_IDS = "SELECT id FROM tours"
 
-
-SELECT_ACTIVE_TOUR_DEPARTURES_BY_TOUR_ID = """
-SELECT *
-FROM tour_departures
-WHERE tour_id = ?
-    AND is_active = 1
-ORDER BY departure_date
-"""
 
 SELECT_ACTIVE_TOUR_DEPARTURES_WITH_AVAILABLE_BY_TOUR_ID = """
 SELECT

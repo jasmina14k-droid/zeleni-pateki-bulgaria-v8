@@ -17,7 +17,7 @@
         <nav aria-label="Основна навигация">
           {% if session.get("role") in ["admin", "operator"] %}
           <a class="button" href="{{ url_for('tours.tour_create') }}"
-            >New Tour</a
+            >Нова Оферта</a
           >
           {% endif %}
         </nav>
