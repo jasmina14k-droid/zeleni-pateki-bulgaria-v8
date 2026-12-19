@@ -62,7 +62,7 @@ def init_db():
                         price, capacity,
                         latitude, longitude, map_query,
                         image_url)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)f
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 TOURS,
             )
