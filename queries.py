@@ -1,7 +1,7 @@
 CREATE_TOURS_TABLE = """
 CREATE TABLE IF NOT EXISTS tours (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    operator_id INTEGER NOT NULL,
+    operator_id INTEGER,
     code TEXT NOT NULL UNIQUE,
     name TEXT NOT NULL,
     location TEXT NOT NULL,
