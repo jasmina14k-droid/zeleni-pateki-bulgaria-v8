@@ -81,14 +81,6 @@ VALUES (?, ?, ?)
 SELECT_TOURS_IDS = "SELECT id FROM tours"
 
 
-SELECT_ACTIVE_TOUR_DEPARTURES_BY_TOUR_ID = """
-SELECT *
-FROM tour_departures
-WHERE tour_id = ?
-    AND is_active = 1
-ORDER BY departure_date
-"""
-
 SELECT_ACTIVE_TOUR_DEPARTURES_WITH_AVAILABLE_BY_TOUR_ID = """
 SELECT
     d.id,

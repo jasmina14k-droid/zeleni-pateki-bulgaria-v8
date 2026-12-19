@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="bg">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Зелени пътеки България</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="{{ url_for('tours.home') }}">Зелените Еко Пътеки</a>
+        <nav aria-label="Основна навигация">
+          <a class="button" href="#offers">Оферти</a>
+          <a class="button" href="#about">За нас</a>
+          {% if session.get("role") in ["admin", "operator"] %}
+          <a class="button" href="{{ url_for('tours.admin_tours') }}">Админ</a>
+          {% endif %}
+        </nav>
+        {% if session.get("username") %}
+        <div class="header-user">
+          <span>Влезли сте като: {{ session["username"] }} ({{ session["role"] }})</span>
+          <form class="action-form" method="post" action="{{ url_for('users.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit">Logout</button>
+          </form>
+        </div>
+        {% else %}
+        <a class="button" href="{{ url_for('users.login') }}">Login</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container hero-content">
+          <p class="eyebrow">Алтернативен туризъм с малки групи</p>
+          <h1>Открий България по зелените пътеки</h1>
+          <p>
+            Планински преходи, веломаршрути и природни преживявания с местни
+            водачи.
+          </p>
+          <a class="button" href="#offers">Разгледай офертите</a>
+        </div>
+      </section>
+
+      <section id="offers" class="section container">
+        <h2 style="margin: 5px 0">Нашите предложения</h2>
+        <p class="lead">Изберете преживяване и изпратете заявка.</p>
+
+        <section class="cards">
+          {% for tour in tours %}
+          <article class="card">
+            {% if tour["image_url"] %}
+            <img src="{{ tour['image_url'] }}" alt="{{ tour['name'] }}" />
+            {% endif %}
+
+            <div class="card-body">
+              <h2>{{ tour["name"] }}</h2>
+              <p>{{ tour["location"] }}</p>
+              <p>{{ tour["description"] }}</p>
+              <p class="price">{{ "%.2f"|format(tour["price"]) }} лв.</p>
+              <a href="{{ url_for('tours.tour_detail', tour_id=tour['id']) }}">
+                Виж подробности
+              </a>
+            </div>
+          </article>
+          {% endfor %}
+        </section>
+      </section>
+
+      <section id="about" class="section section-soft">
+        <div class="container narrow">
+          <h2 style="margin: 5px 0">Защо „Зелени пътеки България“?</h2>
+          <p>
+            Работим с малки групи, местни партньори и ясни правила за
+            безопасност.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Учебен проект „Зелени пътеки България“</p>
+    </footer>
+
+    <!-- <script src="{{ url_for('static', filename='script.js') }}"></script> -->
+  </body>
+</html>

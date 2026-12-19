@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="bg">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Управление на оферти | Зелени пътеки България</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="{{ url_for('tours.home') }}">Зелените Еко Пътеки</a>
+        <nav aria-label="Основна навигация">
+          {% if session.get("role") in ["admin", "operator"] %}
+          <a class="button" href="{{ url_for('tours.tour_create') }}"
+            >New Tour</a
+          >
+          {% endif %}
+        </nav>
+        {% if session.get("username") %}
+        <div class="header-user">
+          <span>Влезли сте като: {{ session["username"] }} ({{ session["role"] }})</span>
+          <form class="action-form" method="post" action="{{ url_for('users.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit">Logout</button>
+          </form>
+        </div>
+        {% else %}
+        <a class="button" href="{{ url_for('users.login') }}">Login</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="container section">
+      <div class="header-inner">
+        <h1>Управление на оферти</h1>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Име</th>
+                <th>Цена</th>
+                <th>Активна</th>
+                <th>Редактирай</th>
+                <th>Деактивирай</th>
+                <th>Bookings</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for tour in tours %}
+              <tr>
+                <td>{{ tour["id"] }}</td>
+                <td>{{ tour["name"] }}</td>
+                <td>{{ tour["price"] }}</td>
+                <td>{{ "Да" if tour["is_active"] else "Не" }}</td>
+                <td class="action-cell">
+                  {% if session.get("role") == "admin" or (session.get("role")
+                  == "operator" and tour["operator_id"] ==
+                  session.get("user_id")) %}
+                  <a
+                    class="button"
+                    href="{{ url_for('tours.tour_edit', tour_id=tour['id']) }}"
+                  >
+                    Редактирай
+                  </a>
+                  {% endif %}
+                </td>
+                <td class="action-cell">
+                  {% if session.get("role") == "admin" or (session.get("role")
+                  == "operator" and tour["operator_id"] ==
+                  session.get("user_id")) %}
+                  <form
+                    class="action-form"
+                    method="post"
+                    action="{{ url_for('tours.tour_toggle_activity', tour_id=tour['id']) }}"
+                  >
+                    <input
+                      type="hidden"
+                      name="csrf_token"
+                      value="{{ csrf_token() }}"
+                    />
+                    <button type="submit">
+                      {{ "Деактивирай" if tour["is_active"] else "Активирай" }}
+                    </button>
+                  </form>
+                  {% endif %}
+                </td>
+                <td class="action-cell">
+                  <a
+                    class="button"
+                    href="{{ url_for('bookings.booking_list', tour_id=tour['id']) }}"
+                  >
+                    Bookings
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
