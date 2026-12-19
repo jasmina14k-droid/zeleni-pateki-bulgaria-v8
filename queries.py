@@ -99,7 +99,7 @@ LEFT JOIN bookings AS b
   ON b.departure_id = d.id
 WHERE d.tour_id = ?
   AND d.is_active = 1
-GROUP BY d.id
+GROUP BY d.id, d.departure_date, d.capacity
 ORDER BY d.departure_date
 """
 

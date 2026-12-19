@@ -22,8 +22,8 @@ def inject_csrf_token():
     return {"csrf_token": get_csrf_token}
 
 
-init_db()
-migrate_ownership()
+# init_db()
+# migrate_ownership()
 
 if __name__ == "__main__":
     app.run()

@@ -7,7 +7,7 @@ BEGIN
         password_hash NVARCHAR(MAX) NOT NULL,
         role NVARCHAR(20) NOT NULL CHECK (role IN ('public', 'operator', 'admin')),
         status NVARCHAR(30) NOT NULL CHECK (status IN ('ACTIVE', 'PENDING_APPROVAL', 'DISABLED')),
-        created_at DATETIMEOFFSET NOT NULL DEFAULT SYSDATETIMEOFFSET()
+        created_at DATETIME2(7) NOT NULL DEFAULT SYSUTCDATETIME()
     );
 END;
 
@@ -51,7 +51,7 @@ BEGIN
         email NVARCHAR(320) NOT NULL,
         participants INT NOT NULL CHECK (participants > 0),
         status NVARCHAR(20) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'CONFIRMED', 'CANCELLED')),
-        created_at DATETIMEOFFSET NOT NULL DEFAULT SYSDATETIMEOFFSET()
+        created_at DATETIME2(7) NOT NULL DEFAULT SYSUTCDATETIME()
     );
 END;
 
@@ -64,6 +64,6 @@ BEGIN
         email NVARCHAR(320) NOT NULL,
         participants INT NOT NULL CHECK (participants BETWEEN 1 AND 10),
         preferred_date NVARCHAR(50) NOT NULL,
-        created_at DATETIMEOFFSET NOT NULL DEFAULT SYSDATETIMEOFFSET()
+        created_at DATETIME2(7) NOT NULL DEFAULT SYSUTCDATETIME()
     );
 END;

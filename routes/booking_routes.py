@@ -7,9 +7,9 @@ from flask import (
     url_for,
 )
 
+from db import get_connection
 from utils import (
     get_available_capacity,
-    get_connection,
     login_required,
     role_required,
     validate_csrf,
@@ -53,7 +53,8 @@ def booking_list():
     query += " ORDER BY b.id DESC"
 
     with get_connection() as connection:
-        rows = connection.execute(query, parameters).fetchall()
+        with connection.cursor() as cursor:
+            rows = cursor.execute(query, parameters).fetchall()
 
     return render_template("admin_bookings.html", bookings=rows)
 
@@ -64,37 +65,38 @@ def booking_list():
 def booking_confirm(booking_id):
     validate_csrf()
     with get_connection() as connection:
-        booking = connection.execute(
-            """
-            SELECT *
-            FROM bookings
-            WHERE id = ?
-            """,
-            (booking_id,),
-        ).fetchone()
+        with connection.cursor() as cursor:
+            booking = cursor.execute(
+                """
+                SELECT *
+                FROM bookings
+                WHERE id = ?
+                """,
+                (booking_id,),
+            ).fetchone()
 
-        if booking is None:
-            return "Booking не е намерен.", 404
+            if booking is None:
+                return "Booking не е намерен.", 404
 
-        if booking["status"] != "PENDING":
-            return "Само PENDING booking може да се потвърди.", 400
+            if booking["status"] != "PENDING":
+                return "Само PENDING booking може да се потвърди.", 400
 
-        available = get_available_capacity(connection, booking["departure_id"])
+            available = get_available_capacity(cursor, booking["departure_id"])
 
-        if available is None:
-            return "Departure не е намерен.", 400
+            if available is None:
+                return "Departure не е намерен.", 400
 
-        if booking["participants"] > available:
-            return "Няма достатъчно свободни места.", 400
+            if booking["participants"] > available:
+                return "Няма достатъчно свободни места.", 400
 
-        connection.execute(
-            """
-            UPDATE bookings
-            SET status = 'CONFIRMED'
-            WHERE id = ?
-            """,
-            (booking_id,),
-        )
+            cursor.execute(
+                """
+                UPDATE bookings
+                SET status = 'CONFIRMED'
+                WHERE id = ?
+                """,
+                (booking_id,),
+            )
 
     return redirect(url_for("bookings.booking_list"))
 
@@ -105,24 +107,25 @@ def booking_confirm(booking_id):
 def booking_cancel(booking_id):
     validate_csrf()
     with get_connection() as connection:
-        booking = connection.execute(
-            "SELECT * FROM bookings WHERE id = ?", (booking_id,)
-        ).fetchone()
+        with connection.cursor() as cursor:
+            booking = cursor.execute(
+                "SELECT * FROM bookings WHERE id = ?", (booking_id,)
+            ).fetchone()
 
-        if booking is None:
-            return "Booking не е намерен.", 404
+            if booking is None:
+                return "Booking не е намерен.", 404
 
-        if booking["status"] == "CANCELLED":
-            return "Booking вече е отменен.", 400
+            if booking["status"] == "CANCELLED":
+                return "Booking вече е отменен.", 400
 
-        connection.execute(
-            """
-            UPDATE bookings
-            SET status = 'CANCELLED'
-            WHERE id = ?
-            """,
-            (booking_id,),
-        )
+            cursor.execute(
+                """
+                UPDATE bookings
+                SET status = 'CANCELLED'
+                WHERE id = ?
+                """,
+                (booking_id,),
+            )
 
     return redirect(url_for("bookings.booking_list"))
 
@@ -150,33 +153,34 @@ def booking_create():
         return "Участниците трябва да са поне 1.", 400
 
     with get_connection() as connection:
-        departure = connection.execute(
-            """
-            SELECT *
-            FROM tour_departures
-            WHERE id = ?
-              AND is_active = 1
-            """,
-            (departure_id,),
-        ).fetchone()
+        with connection.cursor() as cursor:
+            departure = cursor.execute(
+                """
+                SELECT *
+                FROM tour_departures
+                WHERE id = ?
+                  AND is_active = 1
+                """,
+                (departure_id,),
+            ).fetchone()
 
-        if departure is None:
-            return "Заминаването не съществува.", 400
+            if departure is None:
+                return "Заминаването не съществува.", 400
 
-        connection.execute(
-            """
-            INSERT INTO bookings (
-                public_user_id,
-                departure_id,
-                customer_name,
-                email,
-                participants,
-                status
+            cursor.execute(
+                """
+                INSERT INTO bookings (
+                    public_user_id,
+                    departure_id,
+                    customer_name,
+                    email,
+                    participants,
+                    status
+                )
+                VALUES (?, ?, ?, ?, ?, 'PENDING')
+                """,
+                (public_user_id, departure_id, customer_name, email, participants),
             )
-            VALUES (?, ?, ?, ?, ?, 'PENDING')
-            """,
-            (public_user_id, departure_id, customer_name, email, participants),
-        )
 
     return redirect(url_for("bookings.my_bookings"))
 
@@ -185,21 +189,22 @@ def booking_create():
 @role_required("public")
 def my_bookings():
     with get_connection() as connection:
-        rows = connection.execute(
-            """
-            SELECT
-                b.*,
-                t.name AS tour_name,
-                t.location,
-                t.price,
-                d.departure_date AS preferred_date
-            FROM bookings AS b
-            JOIN tour_departures AS d ON d.id = b.departure_id
-            JOIN tours AS t ON t.id = d.tour_id
-            WHERE b.public_user_id = ?
-            ORDER BY b.id DESC
-            """,
-            (session["user_id"],),
-        ).fetchall()
+        with connection.cursor() as cursor:
+            rows = cursor.execute(
+                """
+                SELECT
+                    b.*,
+                    t.name AS tour_name,
+                    t.location,
+                    t.price,
+                    d.departure_date AS preferred_date
+                FROM bookings AS b
+                JOIN tour_departures AS d ON d.id = b.departure_id
+                JOIN tours AS t ON t.id = d.tour_id
+                WHERE b.public_user_id = ?
+                ORDER BY b.id DESC
+                """,
+                (session["user_id"],),
+            ).fetchall()
 
     return render_template("my_bookings.html", bookings=rows)

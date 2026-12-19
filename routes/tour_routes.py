@@ -8,7 +8,8 @@ from queries import (
     TOGGLE_TOUR_ACTIVITY_STATE,
     UPDATE_TOUR_BY_ID,
 )
-from utils import get_connection, login_required, role_required, validate_csrf
+from db import get_connection
+from utils import login_required, role_required, validate_csrf
 
 tours_bp = Blueprint("tours", __name__)
 
@@ -16,15 +17,16 @@ tours_bp = Blueprint("tours", __name__)
 @tours_bp.route("/tours/<int:tour_id>")
 def tour_detail(tour_id):
     with get_connection() as connection:
-        tour = connection.execute(
-            SELECT_ACTIVE_TOURS_BY_ID,
-            (tour_id,),
-        ).fetchone()
+        with connection.cursor() as cursor:
+            tour = cursor.execute(
+                SELECT_ACTIVE_TOURS_BY_ID,
+                (tour_id,),
+            ).fetchone()
 
-        departures = connection.execute(
-            SELECT_ACTIVE_TOUR_DEPARTURES_WITH_AVAILABLE_BY_TOUR_ID,
-            (tour_id,),
-        ).fetchall()
+            departures = cursor.execute(
+                SELECT_ACTIVE_TOUR_DEPARTURES_WITH_AVAILABLE_BY_TOUR_ID,
+                (tour_id,),
+            ).fetchall()
 
     if tour is None:
         return "Офертата не е намерена.", 404
@@ -38,10 +40,11 @@ def tour_detail(tour_id):
 def tour_toggle_activity(tour_id):
     validate_csrf()
     with get_connection() as connection:
-        connection.execute(
-            TOGGLE_TOUR_ACTIVITY_STATE,
-            (tour_id,),
-        )
+        with connection.cursor() as cursor:
+            cursor.execute(
+                TOGGLE_TOUR_ACTIVITY_STATE,
+                (tour_id,),
+            )
 
     return redirect(url_for("tours.admin_tours"))
 
@@ -51,9 +54,10 @@ def tour_toggle_activity(tour_id):
 @role_required("admin", "operator")
 def tour_edit(tour_id):
     with get_connection() as connection:
-        tour = connection.execute(
-            "SELECT * FROM tours WHERE id = ?", (tour_id,)
-        ).fetchone()
+        with connection.cursor() as cursor:
+            tour = cursor.execute(
+                "SELECT * FROM tours WHERE id = ?", (tour_id,)
+            ).fetchone()
 
     if tour is None:
         return "Офертата не е намерена.", 404
@@ -74,35 +78,36 @@ def tour_edit(tour_id):
         return "Проверете цена и капацитет.", 400
 
     with get_connection() as connection:
-        tour = connection.execute(
-            "SELECT * FROM tours WHERE id = ?", (tour_id,)
-        ).fetchone()
+        with connection.cursor() as cursor:
+            tour = cursor.execute(
+                "SELECT * FROM tours WHERE id = ?", (tour_id,)
+            ).fetchone()
 
-        if tour is None:
-            abort(404)
+            if tour is None:
+                abort(404)
 
-        if session["role"] == "operator" and tour["operator_id"] != session["user_id"]:
-            abort(403)
+            if session["role"] == "operator" and tour["operator_id"] != session["user_id"]:
+                abort(403)
 
-        connection.execute(
-            UPDATE_TOUR_BY_ID,
-            (
-                name,
-                location,
-                description,
-                price,
-                capacity,
-                float(request.form["latitude"])
-                if request.form.get("latitude", "").strip()
-                else None,
-                float(request.form["longitude"])
-                if request.form.get("longitude", "").strip()
-                else None,
-                request.form.get("map_query", "").strip(),
-                request.form.get("image_url", "").strip(),
-                tour_id,
-            ),
-        )
+            cursor.execute(
+                UPDATE_TOUR_BY_ID,
+                (
+                    name,
+                    location,
+                    description,
+                    price,
+                    capacity,
+                    float(request.form["latitude"])
+                    if request.form.get("latitude", "").strip()
+                    else None,
+                    float(request.form["longitude"])
+                    if request.form.get("longitude", "").strip()
+                    else None,
+                    request.form.get("map_query", "").strip(),
+                    request.form.get("image_url", "").strip(),
+                    tour_id,
+                ),
+            )
 
     return redirect(url_for("tours.admin_tours"))
 
@@ -147,31 +152,32 @@ def tour_create():
     )
 
     with get_connection() as connection:
-        connection.execute(
-            """
-            INSERT INTO tours (
-                operator_id,
-                code, name, location, description,
-                price, capacity,
-                latitude, longitude, map_query,
-                image_url
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO tours (
+                    operator_id,
+                    code, name, location, description,
+                    price, capacity,
+                    latitude, longitude, map_query,
+                    image_url
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    operator_id,
+                    code,
+                    name,
+                    location,
+                    description,
+                    price,
+                    capacity,
+                    latitude,
+                    longitude,
+                    map_query,
+                    request.form.get("image_url", "").strip(),
+                ),
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                operator_id,
-                code,
-                name,
-                location,
-                description,
-                price,
-                capacity,
-                latitude,
-                longitude,
-                map_query,
-                request.form.get("image_url", "").strip(),
-            ),
-        )
 
     return redirect(url_for("tours.admin_tours"))
 
@@ -181,7 +187,8 @@ def tour_create():
 @role_required("admin", "operator")
 def admin_tours():
     with get_connection() as connection:
-        tours = connection.execute(SELECT_TOURS_ORDERED_BY_ID).fetchall()
+        with connection.cursor() as cursor:
+            tours = cursor.execute(SELECT_TOURS_ORDERED_BY_ID).fetchall()
 
     return render_template("admin_tours.html", tours=tours)
 
@@ -189,6 +196,7 @@ def admin_tours():
 @tours_bp.route("/")
 def home():
     with get_connection() as connection:
-        tours = connection.execute(SELECT_ACTIVE_TOURS_ORDERED_BY_ID).fetchall()
+        with connection.cursor() as cursor:
+            tours = cursor.execute(SELECT_ACTIVE_TOURS_ORDERED_BY_ID).fetchall()
 
     return render_template("index.html", tours=tours)

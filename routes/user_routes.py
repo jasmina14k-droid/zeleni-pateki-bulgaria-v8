@@ -8,7 +8,8 @@ from flask import (
 )
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from utils import get_connection, role_required, validate_csrf
+from db import get_connection
+from utils import role_required, validate_csrf
 
 users_bp = Blueprint("users", __name__)
 
@@ -22,15 +23,16 @@ def login():
     password = request.form.get("password", "")
 
     with get_connection() as connection:
-        user = connection.execute(
-            """
-            SELECT *
-            FROM users
-            WHERE username = ?
-              AND status = 'ACTIVE'
-            """,
-            (username,),
-        ).fetchone()
+        with connection.cursor() as cursor:
+            user = cursor.execute(
+                """
+                SELECT *
+                FROM users
+                WHERE username = ?
+                  AND status = 'ACTIVE'
+                """,
+                (username,),
+            ).fetchone()
 
     if user is None:
         return "Невалидно потребителско име или парола.", 401
@@ -69,14 +71,15 @@ def register_public():
         return "Проверете регистрационните данни.", 400
 
     with get_connection() as connection:
-        connection.execute(
-            """
-            INSERT INTO users
-                (username, email, password_hash, role, status)
-            VALUES (?, ?, ?, 'public', 'ACTIVE')
-            """,
-            (username, email, generate_password_hash(password)),
-        )
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO users
+                    (username, email, password_hash, role, status)
+                VALUES (?, ?, ?, 'public', 'ACTIVE')
+                """,
+                (username, email, generate_password_hash(password)),
+            )
 
     return redirect(url_for("users.login"))
 
@@ -96,14 +99,15 @@ def register_operator():
         return "Проверете регистрационните данни.", 400
 
     with get_connection() as connection:
-        connection.execute(
-            """
-            INSERT INTO users
-                (username, email, password_hash, role, status)
-            VALUES (?, ?, ?, 'operator', 'PENDING_APPROVAL')
-            """,
-            (username, email, generate_password_hash(password)),
-        )
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO users
+                    (username, email, password_hash, role, status)
+                VALUES (?, ?, ?, 'operator', 'PENDING_APPROVAL')
+                """,
+                (username, email, generate_password_hash(password)),
+            )
 
     return "Регистрацията е получена и очаква одобрение от администратор."
 
@@ -114,15 +118,16 @@ def approve_operator(user_id):
     validate_csrf()
 
     with get_connection() as connection:
-        connection.execute(
-            """
-            UPDATE users
-            SET status = 'ACTIVE'
-            WHERE id = ?
-              AND role = 'operator'
-              AND status = 'PENDING_APPROVAL'
-            """,
-            (user_id,),
-        )
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                UPDATE users
+                SET status = 'ACTIVE'
+                WHERE id = ?
+                  AND role = 'operator'
+                  AND status = 'PENDING_APPROVAL'
+                """,
+                (user_id,),
+            )
 
     return redirect(url_for("admin_users"))

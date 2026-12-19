@@ -93,8 +93,8 @@ def init_db():
             )
 
 
-def get_available_capacity(connection, departure_id):
-    row = connection.execute(
+def get_available_capacity(cursor, departure_id):
+    row = cursor.execute(
         """
         SELECT
             d.capacity,
@@ -112,7 +112,7 @@ def get_available_capacity(connection, departure_id):
         LEFT JOIN bookings AS b
           ON b.departure_id = d.id
         WHERE d.id = ?
-        GROUP BY d.id
+        GROUP BY d.id, d.capacity
         """,
         (departure_id,),
     ).fetchone()
